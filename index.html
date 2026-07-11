@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Süper Lig 26-27">
+<meta name="theme-color" content="#0A0D12">
+<title>Trendyol Süper Lig 2026-27 Fikstürü</title>
+<style>
+:root{
+  --bg:#0A0D12;
+  --panel:#11161D;
+  --panel2:#161C24;
+  --line:#232B35;
+  --ink:#EDEFF0;
+  --ink-dim:#7F8B98;
+  --ts-bordo:#7A0C2E;
+  --ts-bordo-lit:#A31240;
+  --ts-mavi:#0C4DA2;
+  --ts-mavi-lit:#1668D6;
+  --amber:#E8B923;
+  --derby:#C81E3A;
+  --win:#2E9E5B;
+  --draw:#8B98A5;
+  --loss:#C8433A;
+  --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 700px 420px at 8% -6%, rgba(122,12,46,.35), transparent 60%),
+    radial-gradient(ellipse 700px 420px at 100% 0%, rgba(12,77,162,.30), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  min-height:100vh;
+  padding-bottom:48px;
+}
+.eyebrow{
+  font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim); font-weight:700;
+}
+.display{
+  font-family:'Arial Narrow',Helvetica,Arial,sans-serif;
+  font-weight:800; letter-spacing:.01em; text-transform:uppercase;
+}
+.mono{ font-variant-numeric: tabular-nums; font-feature-settings:"tnum"; }
+
+/* ---------- HEADER ---------- */
+header{
+  position:sticky; top:0; z-index:40;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;
+  background:linear-gradient(180deg, rgba(10,13,18,.97) 70%, rgba(10,13,18,.86));
+  backdrop-filter: blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand-row{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
+.brand-title{font-size:19px; letter-spacing:.02em;}
+.brand-title b{color:var(--amber);}
+.season-pill{
+  font-size:10.5px; color:var(--ink-dim); border:1px solid var(--line); border-radius:20px; padding:3px 9px; white-space:nowrap;
+}
+
+/* current week stepper */
+.week-stepper{
+  margin-top:10px; display:flex; align-items:center; justify-content:space-between;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 10px;
+}
+.week-stepper .lbl{font-size:10.5px; color:var(--ink-dim); letter-spacing:.1em; text-transform:uppercase;}
+.week-stepper .val{font-size:17px; font-weight:800; color:var(--amber);}
+.stepbtn{
+  width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:#0E1319; color:var(--ink);
+  font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.stepbtn:active{background:var(--ts-bordo);}
+
+/* filter bar (quick TS toggle + dropdown trigger) */
+.filter-bar{ margin-top:12px; display:flex; gap:8px; align-items:center; }
+.chip{
+  display:flex; align-items:center; gap:6px;
+  padding:9px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel);
+  font-size:12.5px; font-weight:700; color:var(--ink-dim); white-space:nowrap;
+}
+.chip.ts{ border-color: var(--ts-bordo-lit); flex:0 0 auto; }
+.chip.ts .tick{
+  width:16px; height:16px; border-radius:5px; border:1.5px solid var(--amber); display:flex; align-items:center; justify-content:center;
+}
+.chip.ts.active{ color:var(--ink); background:var(--panel2); box-shadow:0 0 0 1px var(--amber) inset; }
+.chip.ts.active .tick{ background:var(--amber); }
+.chip.ts.active .tick:after{ content:"✓"; font-size:11px; color:#161200; font-weight:900; }
+
+.filter-trigger{
+  flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:9px 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel);
+  color:var(--ink); font-size:13px; font-weight:700;
+}
+.filter-trigger .curSel{ color:var(--amber); font-weight:800; }
+.filter-trigger .caret{ color:var(--ink-dim); font-size:11px; transition:transform .2s ease; }
+.filter-trigger.open .caret{ transform:rotate(180deg); }
+
+.team-dropdown{
+  max-height:0; overflow:hidden; transition:max-height .28s ease;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; margin-top:0;
+}
+.team-dropdown.open{ max-height:min(60vh,480px); overflow-y:auto; margin-top:8px; }
+.dd-row{
+  display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); font-size:13.5px; font-weight:600;
+}
+.dd-row:last-child{ border-bottom:none; }
+.dd-row .dot{ width:9px; height:9px; border-radius:50%; background:var(--dot,#666); flex:0 0 auto; }
+.dd-row.active{ background:rgba(232,185,35,.1); color:var(--amber); font-weight:800; }
+.dd-row.active .dot{ box-shadow:0 0 0 3px rgba(232,185,35,.25); }
+.dd-row .check{ margin-left:auto; color:var(--amber); font-weight:900; opacity:0; }
+.dd-row.active .check{ opacity:1; }
+
+/* standings trigger */
+.standings-trigger{
+  margin-top:8px; display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:10px; border-radius:12px; border:1px solid var(--line); background:linear-gradient(135deg, rgba(163,18,64,.25), rgba(22,104,214,.22));
+  font-size:13px; font-weight:800; color:var(--ink); letter-spacing:.03em;
+}
+.standings-trigger .ico{font-size:14px;}
+
+/* standings table */
+.stbl-wrap{ max-height:70vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+table.stbl{ width:100%; border-collapse:collapse; font-size:11.5px; }
+table.stbl th{
+  position:sticky; top:0; background:var(--panel2); color:var(--ink-dim); font-size:9.5px; text-transform:uppercase;
+  letter-spacing:.04em; padding:8px 4px; text-align:center; border-bottom:1px solid var(--line);
+}
+table.stbl th:nth-child(2){ text-align:left; padding-left:8px; }
+table.stbl td{ padding:8px 4px; text-align:center; border-bottom:1px solid var(--line); color:var(--ink); }
+table.stbl td:nth-child(2){ text-align:left; padding-left:8px; font-weight:700; }
+table.stbl td.pts{ font-weight:800; color:var(--amber); }
+table.stbl tr.ts-row td{ background:linear-gradient(90deg, rgba(163,18,64,.35), rgba(22,104,214,.28)); }
+table.stbl tr.ts-row td:nth-child(2){ color:#fff; font-weight:900; }
+table.stbl tr.ts-row td.pts{ color:#FFD766; }
+table.stbl td.rank{ color:var(--ink-dim); font-weight:700; }
+.stbl-note{ font-size:10.5px; color:var(--ink-dim); margin-top:10px; line-height:1.5; }
+
+/* ask-claude button */
+.ask-claude{
+  margin-top:8px; display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:10px; border-radius:12px; border:1px dashed var(--amber);
+  background:rgba(232,185,35,.08); font-size:12.5px; font-weight:800; color:var(--amber); letter-spacing:.02em;
+}
+.toast{
+  position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+  background:#1B2430; border:1px solid var(--line); color:var(--ink); font-size:12.5px; font-weight:600;
+  padding:11px 16px; border-radius:12px; z-index:100; box-shadow:0 8px 24px rgba(0,0,0,.4);
+  max-width:88%; text-align:center;
+}
+
+/* ---------- HERO ---------- */
+.hero-wrap{padding:16px;}
+.hero{
+  border-radius:20px; padding:18px 16px 16px;
+  background:
+    linear-gradient(160deg, rgba(163,18,64,.9), rgba(12,77,162,.85)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 2px, transparent 2px 26px);
+  border:1px solid rgba(255,255,255,.08);
+  position:relative; overflow:hidden;
+}
+.hero:before{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(circle at 85% -10%, rgba(232,185,35,.35), transparent 55%);
+}
+.hero-eyebrow{font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.75); font-weight:700; position:relative;}
+.hero-team-name{font-size:15px; font-weight:800; margin-top:6px; position:relative;}
+.hero-matchup{
+  margin-top:10px; display:flex; align-items:center; justify-content:space-between; position:relative;
+}
+.hero-side{flex:1; text-align:center;}
+.hero-side .nm{font-size:15px; font-weight:800; line-height:1.15;}
+.hero-side .tag{font-size:10px; color:rgba(255,255,255,.65); text-transform:uppercase; letter-spacing:.08em; margin-top:2px;}
+.hero-vs{
+  width:46px; height:46px; border-radius:50%; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.25);
+  display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:var(--amber); flex:0 0 auto;
+}
+.hero-meta{margin-top:12px; display:flex; gap:10px; font-size:11.5px; color:rgba(255,255,255,.8); position:relative; flex-wrap:wrap;}
+.hero-meta span{background:rgba(0,0,0,.25); border-radius:8px; padding:4px 8px;}
+.hero-countdown{margin-top:10px; font-size:11px; color:rgba(255,255,255,.85); position:relative;}
+.hero-countdown b{color:var(--amber); font-size:13px;}
+
+/* ---------- CONTENT ---------- */
+.section-title{padding:0 16px; margin:4px 0 8px; display:flex; align-items:center; justify-content:space-between;}
+.section-title h2{font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim); margin:0; font-weight:700;}
+
+/* team list view */
+.week-row{
+  margin:0 16px 10px; border-radius:14px; background:var(--panel); border:1px solid var(--line);
+  padding:12px 12px; display:flex; align-items:center; gap:12px; position:relative;
+}
+.week-row.current{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset, 0 0 18px rgba(232,185,35,.15); background:linear-gradient(180deg, rgba(232,185,35,.08), var(--panel) 60%); }
+.week-row.derby{ border-left:3px solid var(--derby); }
+.week-badge{
+  flex:0 0 40px; height:40px; border-radius:10px; background:#0E1319; border:1px solid var(--line);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.week-badge .n{font-size:14px; font-weight:800; color:var(--ink);}
+.week-badge .t{font-size:7.5px; color:var(--ink-dim); letter-spacing:.05em;}
+.week-row .mid{flex:1; min-width:0;}
+.week-row .teams{font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px;}
+.week-row .teams .op{color:var(--ink);}
+.week-row .ha{
+  font-size:9.5px; font-weight:800; padding:2px 5px; border-radius:5px; letter-spacing:.04em;
+}
+.ha.H{background:rgba(46,158,91,.18); color:var(--win);}
+.ha.D{background:rgba(200,67,58,.16); color:#E28880;}
+.week-row .date{font-size:10.5px; color:var(--ink-dim); margin-top:3px;}
+.week-row .score{
+  flex:0 0 auto; font-size:15px; font-weight:800; color:var(--ink-dim); min-width:46px; text-align:right;
+}
+.week-row .score.set{color:var(--amber);}
+.derby-flag{position:absolute; top:8px; right:10px; font-size:9px; color:var(--derby); font-weight:800; letter-spacing:.06em;}
+
+/* full league horizontal swipe */
+.league-scroll{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding:0 16px 6px; gap:12px; scrollbar-width:none;}
+.league-scroll::-webkit-scrollbar{display:none;}
+.week-page{
+  flex:0 0 92%; scroll-snap-align:center; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px;
+}
+.week-page.current{border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset;}
+.week-page-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;}
+.week-page-head .wk{font-size:20px; font-weight:800;}
+.week-page-head .dt{font-size:10.5px; color:var(--ink-dim);}
+.wp-match{
+  display:flex; align-items:center; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--line); font-size:12.5px;
+}
+.wp-match:last-child{border-bottom:none;}
+.wp-match.derby .h, .wp-match.derby .a{color:var(--amber);}
+.wp-match .h{flex:1; text-align:right; font-weight:600;}
+.wp-match .a{flex:1; text-align:left; font-weight:600;}
+.wp-match .x{flex:0 0 34px; text-align:center; color:var(--ink-dim); font-size:10.5px;}
+.dots{display:flex; justify-content:center; gap:4px; padding:8px 0 2px;}
+.dots span{width:5px; height:5px; border-radius:50%; background:var(--line);}
+.dots span.on{background:var(--amber); width:14px; border-radius:3px;}
+
+/* modal for score entry */
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:80; display:flex; align-items:flex-end;}
+.sheet{
+  width:100%; background:var(--panel2); border-radius:20px 20px 0 0; padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);
+  border-top:1px solid var(--line);
+}
+.sheet h3{margin:0 0 4px; font-size:16px;}
+.sheet .sub{font-size:11.5px; color:var(--ink-dim); margin-bottom:14px;}
+.score-inputs{display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;}
+.score-inputs input{
+  width:56px; height:52px; text-align:center; font-size:22px; font-weight:800; border-radius:10px; border:1px solid var(--line);
+  background:#0E1319; color:var(--ink);
+}
+.score-inputs .dash{font-size:20px; color:var(--ink-dim);}
+.field{margin-bottom:10px;}
+.field label{font-size:10.5px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:4px;}
+.field textarea, .field input[type=text]{
+  width:100%; border-radius:10px; border:1px solid var(--line); background:#0E1319; color:var(--ink); padding:9px 10px; font-size:13px; font-family:inherit;
+}
+.field textarea{min-height:52px; resize:vertical;}
+.sheet-actions{display:flex; gap:8px; margin-top:6px;}
+.btn{flex:1; padding:12px; border-radius:10px; border:none; font-weight:800; font-size:13.5px;}
+.btn.save{background:var(--amber); color:#181300;}
+.btn.close{background:#0E1319; color:var(--ink-dim); border:1px solid var(--line);}
+.btn.clear{background:rgba(200,67,58,.15); color:#E28880; border:1px solid rgba(200,67,58,.3); flex:0 0 44px;}
+
+footer{padding:18px 20px 8px; font-size:11px; color:var(--ink-dim); line-height:1.6; text-align:center;}
+footer b{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div class="brand-title display">SÜPER <b>LİG</b> 26-27</div>
+    <div class="season-pill">18 Takım · 34 Hafta</div>
+  </div>
+
+  <div class="week-stepper">
+    <div>
+      <div class="lbl">Güncel Hafta</div>
+      <div class="val mono" id="curWeekVal">1</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="stepbtn" id="wkMinus">−</button>
+      <button class="stepbtn" id="wkPlus">+</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="chip ts" id="tsQuickChip"></div>
+    <div class="filter-trigger" id="filterTrigger"></div>
+  </div>
+  <div class="team-dropdown" id="teamDropdown"></div>
+  <div class="standings-trigger" id="standingsTrigger"><span class="ico">📊</span> Puan Durumu</div>
+  <div class="ask-claude" id="askClaudeBtn">🤖 Claude'a Sor: Bu haftanın sonuçlarını iste</div>
+</header>
+
+<div class="hero-wrap" id="heroWrap"></div>
+
+<div class="section-title"><h2 id="sectionTitle">Trabzonspor Fikstürü</h2></div>
+<div style="padding:0 16px; margin:-4px 0 10px; font-size:11px; color:var(--ink-dim);">Skor, gol/asist ve kart girmek için bir maça dokun ✎</div>
+<div id="content"></div>
+
+<footer>
+  Skor, gol/asist ve kart bilgileri bu ligde canlı bir veri kaynağına bağlı değildir — maç kartına dokunup <b>elle girebilir</b>, sonuçları burada saklayabilirsin (sadece bu cihazda). "Güncel Hafta" göstergesini sezon ilerledikçe yukarıdaki +/- ile kendin ilerletebilirsin.<br><br>
+  Fikstür kaynağı: TFF resmi çekimi (9 Temmuz 2026). Maçların kesin gün/saatleri TFF tarafından hafta bazında ayrıca açıklanacak.
+</footer>
+
+<script>
+// ---------------- DATA ----------------
+const TEAMS = {
+  GS:  {n:"Galatasaray", dot:"#FFB300"},
+  FB:  {n:"Fenerbahçe", dot:"#FFED00"},
+  BJK: {n:"Beşiktaş", dot:"#CFCFCF"},
+  TS:  {n:"Trabzonspor", dot:"#A31240"},
+  KAS: {n:"Kasımpaşa", dot:"#1668D6"},
+  IBFK:{n:"İstanbul Başakşehir", dot:"#F07B22"},
+  GFK: {n:"Gaziantep FK", dot:"#C8433A"},
+  ALN: {n:"Alanyaspor", dot:"#2E9E5B"},
+  RIZ: {n:"Çaykur Rizespor", dot:"#2E9E5B"},
+  GOZ: {n:"Göztepe", dot:"#C8433A"},
+  AMED:{n:"Amed Sportif", dot:"#2E9E5B"},
+  ERZ: {n:"Erzurumspor FK", dot:"#1668D6"},
+  GB:  {n:"Gençlerbirliği", dot:"#C8433A"},
+  KON: {n:"Konyaspor", dot:"#2E9E5B"},
+  SAM: {n:"Samsunspor", dot:"#C8433A"},
+  CRM: {n:"Çorum FK", dot:"#C8433A"},
+  KOC: {n:"Kocaelispor", dot:"#2E9E5B"},
+  EYP: {n:"Eyüpspor", dot:"#8B5FBF"},
+};
+const BIG4 = ["GS","FB","BJK","TS"];
+const TEAM_ORDER = ["TS","GS","FB","BJK","IBFK","GFK","ALN","RIZ","GOZ","AMED","ERZ","GB","KON","SAM","CRM","KOC","EYP"];
+const DATE_HINTS = {1:"14-17 Ağu 2026", 16:"18-21 Ara 2026", 17:"15-18 Oca 2027", 34:"23 May 2027"};
+
+const WEEKS = [
+["GFK-ALN","KAS-TS","IBFK-KOC","AMED-ERZ","GB-FB","KON-RIZ","GS-CRM","BJK-EYP","SAM-GOZ"],
+["TS-IBFK","EYP-GFK","ALN-BJK","RIZ-SAM","GOZ-GB","CRM-KAS","FB-KON","KOC-AMED","ERZ-GS"],
+["GFK-RIZ","EYP-ALN","IBFK-KAS","AMED-TS","GB-ERZ","KON-KOC","GS-GOZ","BJK-CRM","SAM-FB"],
+["TS-GB","KAS-AMED","IBFK-GS","RIZ-ALN","GOZ-GFK","CRM-EYP","FB-BJK","KOC-SAM","ERZ-KON"],
+["GFK-FB","EYP-RIZ","ALN-GOZ","AMED-IBFK","GB-KAS","KON-TS","GS-KOC","BJK-ERZ","SAM-CRM"],
+["TS-GS","KAS-KON","IBFK-GB","AMED-BJK","GOZ-RIZ","CRM-ALN","FB-EYP","KOC-GFK","ERZ-SAM"],
+["GFK-CRM","EYP-GOZ","ALN-ERZ","RIZ-FB","GB-AMED","KON-IBFK","GS-KAS","BJK-KOC","SAM-TS"],
+["TS-BJK","KAS-SAM","IBFK-GFK","AMED-KON","GB-GS","CRM-RIZ","FB-ALN","KOC-GOZ","ERZ-EYP"],
+["GFK-ERZ","EYP-KAS","ALN-KOC","RIZ-TS","GOZ-CRM","KON-GB","GS-FB","BJK-IBFK","SAM-AMED"],
+["TS-GFK","KAS-BJK","IBFK-SAM","AMED-EYP","GB-ALN","KON-GS","FB-GOZ","KOC-RIZ","ERZ-CRM"],
+["GFK-KAS","EYP-KOC","ALN-TS","RIZ-ERZ","GOZ-IBFK","CRM-FB","GS-AMED","BJK-GB","SAM-KON"],
+["TS-EYP","KAS-ALN","IBFK-CRM","AMED-RIZ","GB-GFK","KON-BJK","GS-SAM","KOC-FB","ERZ-GOZ"],
+["GFK-AMED","EYP-IBFK","ALN-KON","RIZ-KAS","GOZ-TS","CRM-KOC","FB-ERZ","BJK-GS","SAM-GB"],
+["TS-CRM","KAS-GOZ","IBFK-FB","AMED-ALN","GB-EYP","KON-GFK","GS-RIZ","BJK-SAM","ERZ-KOC"],
+["GFK-BJK","EYP-GS","ALN-SAM","RIZ-IBFK","GOZ-KON","CRM-AMED","FB-TS","KOC-GB","ERZ-KAS"],
+["TS-KOC","KAS-FB","IBFK-ERZ","AMED-GOZ","GB-CRM","KON-EYP","GS-ALN","BJK-RIZ","SAM-GFK"],
+["GFK-GS","EYP-SAM","ALN-IBFK","RIZ-GB","GOZ-BJK","CRM-KON","FB-AMED","KOC-KAS","ERZ-TS"],
+["ALN-GFK","TS-KAS","KOC-IBFK","ERZ-AMED","FB-GB","RIZ-KON","CRM-GS","EYP-BJK","GOZ-SAM"],
+["IBFK-TS","GFK-EYP","BJK-ALN","SAM-RIZ","GB-GOZ","KAS-CRM","KON-FB","AMED-KOC","GS-ERZ"],
+["RIZ-GFK","ALN-EYP","KAS-IBFK","TS-AMED","ERZ-GB","KOC-KON","GOZ-GS","CRM-BJK","FB-SAM"],
+["GB-TS","AMED-KAS","GS-IBFK","ALN-RIZ","GFK-GOZ","EYP-CRM","BJK-FB","SAM-KOC","KON-ERZ"],
+["FB-GFK","RIZ-EYP","GOZ-ALN","IBFK-AMED","KAS-GB","TS-KON","KOC-GS","ERZ-BJK","CRM-SAM"],
+["GS-TS","KON-KAS","GB-IBFK","BJK-AMED","RIZ-GOZ","ALN-CRM","EYP-FB","GFK-KOC","SAM-ERZ"],
+["CRM-GFK","GOZ-EYP","ERZ-ALN","FB-RIZ","AMED-GB","IBFK-KON","KAS-GS","KOC-BJK","TS-SAM"],
+["BJK-TS","SAM-KAS","GFK-IBFK","KON-AMED","GS-GB","RIZ-CRM","ALN-FB","GOZ-KOC","EYP-ERZ"],
+["ERZ-GFK","KAS-EYP","KOC-ALN","TS-RIZ","CRM-GOZ","GB-KON","FB-GS","IBFK-BJK","AMED-SAM"],
+["GFK-TS","BJK-KAS","SAM-IBFK","EYP-AMED","ALN-GB","GS-KON","GOZ-FB","RIZ-KOC","CRM-ERZ"],
+["KAS-GFK","KOC-EYP","TS-ALN","ERZ-RIZ","IBFK-GOZ","FB-CRM","AMED-GS","GB-BJK","KON-SAM"],
+["EYP-TS","ALN-KAS","CRM-IBFK","RIZ-AMED","GFK-GB","BJK-KON","SAM-GS","FB-KOC","GOZ-ERZ"],
+["AMED-GFK","IBFK-EYP","KON-ALN","KAS-RIZ","TS-GOZ","KOC-CRM","ERZ-FB","GS-BJK","GB-SAM"],
+["CRM-TS","GOZ-KAS","FB-IBFK","ALN-AMED","EYP-GB","GFK-KON","RIZ-GS","SAM-BJK","KOC-ERZ"],
+["BJK-GFK","GS-EYP","SAM-ALN","IBFK-RIZ","KON-GOZ","AMED-CRM","TS-FB","GB-KOC","KAS-ERZ"],
+["KOC-TS","FB-KAS","ERZ-IBFK","GOZ-AMED","CRM-GB","EYP-KON","ALN-GS","RIZ-BJK","GFK-SAM"],
+["GS-GFK","SAM-EYP","IBFK-ALN","GB-RIZ","BJK-GOZ","KON-CRM","AMED-FB","KAS-KOC","TS-ERZ"],
+];
+
+// ---------------- STATE ----------------
+// storage wrapper: uses Claude's artifact storage when available,
+// otherwise falls back to the browser's own localStorage (needed once this
+// file is hosted on a normal website instead of viewed inside Claude).
+const store = window.storage ? window.storage : {
+  async get(key){
+    try{
+      const v = localStorage.getItem('sl2627_'+key);
+      return v !== null ? {key, value:v} : null;
+    }catch(e){ return null; }
+  },
+  async set(key, value){
+    try{
+      localStorage.setItem('sl2627_'+key, value);
+      return {key, value};
+    }catch(e){ return null; }
+  }
+};
+let curWeek = 1;
+let selected = "TS";       // currently selected team code, or "ALL"
+let tsTick = true;         // Trabzonspor quick-toggle
+let results = {};          // key: "w-idx" -> {hs,as,scorers,cards}
+
+function matchKey(w,i){ return w+"-"+i; }
+
+// ---------------- INIT ----------------
+async function init(){
+  try{
+    const cw = await store.get('curWeek');
+    if(cw) curWeek = parseInt(cw.value)||1;
+  }catch(e){}
+  try{
+    const sel = await store.get('selectedTeam');
+    if(sel){ selected = sel.value; tsTick = (selected==="TS"); }
+  }catch(e){}
+  try{
+    const res = await store.get('results');
+    if(res) results = JSON.parse(res.value);
+  }catch(e){}
+  render();
+}
+
+async function persistWeek(){ try{ await store.set('curWeek', String(curWeek)); }catch(e){} }
+async function persistSel(){ try{ await store.set('selectedTeam', selected); }catch(e){} }
+async function persistResults(){ try{ await store.set('results', JSON.stringify(results)); }catch(e){} }
+
+// ---------------- HELPERS ----------------
+function parseMatch(str){
+  const [h,a] = str.split("-");
+  return {h,a};
+}
+function isDerby(h,a){ return BIG4.includes(h) && BIG4.includes(a); }
+function teamWeeks(code){
+  // returns array {week, opp, home, derby}
+  const out=[];
+  WEEKS.forEach((wk,idx)=>{
+    wk.forEach((m,mi)=>{
+      const {h,a}=parseMatch(m);
+      if(h===code) out.push({week:idx+1, mi, opp:a, home:true, derby:isDerby(h,a)});
+      else if(a===code) out.push({week:idx+1, mi, opp:h, home:false, derby:isDerby(h,a)});
+    });
+  });
+  return out;
+}
+function nextMatchFor(code){
+  const tw = teamWeeks(code);
+  return tw.find(x=>x.week>=curWeek) || tw[tw.length-1];
+}
+function fmtScore(r){
+  if(!r || r.hs===undefined || r.hs==="" ) return null;
+  return r.hs+" : "+r.as;
+}
+
+// ---------------- RENDER: HEADER ----------------
+let dropdownOpen = false;
+
+function selectTeam(code){
+  selected = code;
+  tsTick = (code==='TS');
+  dropdownOpen = false;
+  persistSel(); render();
+}
+
+function renderChips(){
+  // quick Trabzonspor toggle chip
+  const tsChip = document.getElementById('tsQuickChip');
+  tsChip.className = 'chip ts' + (tsTick ? ' active':'');
+  tsChip.innerHTML = `<span class="tick"></span> Trabzonspor`;
+  tsChip.onclick = ()=>{
+    if(tsTick){ tsTick=false; selected="ALL"; }
+    else { tsTick=true; selected="TS"; }
+    persistSel(); render();
+  };
+
+  // dropdown trigger
+  const trigger = document.getElementById('filterTrigger');
+  const curLabel = selected==="ALL" ? "Tüm Lig" : TEAMS[selected].n;
+  trigger.className = 'filter-trigger' + (dropdownOpen ? ' open':'');
+  trigger.innerHTML = `<span>Takım Filtrele: <span class="curSel">${curLabel}</span></span><span class="caret">▾</span>`;
+  trigger.onclick = ()=>{ dropdownOpen = !dropdownOpen; render(); };
+
+  // dropdown list (opens downward)
+  const dd = document.getElementById('teamDropdown');
+  dd.className = 'team-dropdown' + (dropdownOpen ? ' open':'');
+  dd.innerHTML = "";
+
+  const allRow = document.createElement('div');
+  allRow.className = 'dd-row' + (selected==="ALL" ? ' active':'');
+  allRow.innerHTML = `<span class="dot" style="background:#E8B923"></span> Tüm Lig <span class="check">✓</span>`;
+  allRow.onclick = ()=>{ selected="ALL"; tsTick=false; dropdownOpen=false; persistSel(); render(); };
+  dd.appendChild(allRow);
+
+  TEAM_ORDER.forEach(code=>{
+    const t = TEAMS[code];
+    const row = document.createElement('div');
+    row.className = 'dd-row' + (selected===code ? ' active':'');
+    row.innerHTML = `<span class="dot" style="background:${t.dot}"></span> ${t.n}${code==='TS' ? ' 🔴🔵':''} <span class="check">✓</span>`;
+    row.onclick = ()=> selectTeam(code);
+    dd.appendChild(row);
+  });
+}
+
+function renderStepper(){
+  document.getElementById('curWeekVal').textContent = String(curWeek).padStart(2,'0');
+}
+
+// ---------------- RENDER: HERO ----------------
+function renderHero(){
+  const wrap = document.getElementById('heroWrap');
+  const code = (selected==="ALL") ? "TS" : selected;
+  const nm = nextMatchFor(code);
+  if(!nm){ wrap.innerHTML=""; return; }
+  const t = TEAMS[code];
+  const opp = TEAMS[nm.opp];
+  const dateHint = DATE_HINTS[nm.week];
+  const seasonStart = new Date(2026,7,14); // Aug 14 2026
+  const now = new Date();
+  let countdown = "";
+  if(now < seasonStart){
+    const days = Math.ceil((seasonStart-now)/86400000);
+    countdown = `<div class="hero-countdown">Sezon başlangıcına <b>${days} gün</b> · 14 Ağustos 2026</div>`;
+  }
+  const r = results[matchKey(nm.week, nm.mi)];
+  const scoreLine = fmtScore(r) ? `<div class="hero-countdown">Skor: <b>${fmtScore(r)}</b></div>` : "";
+  wrap.innerHTML = `
+    <div class="hero">
+      <div class="hero-eyebrow">${nm.week===curWeek? 'Bu hafta · ':''}Sıradaki Maç · Hafta ${nm.week}</div>
+      <div class="hero-team-name">${t.n}${nm.derby? ' <span style="color:var(--amber)">★ DERBİ</span>':''}</div>
+      <div class="hero-matchup">
+        <div class="hero-side"><div class="nm">${nm.home? t.n : opp.n}</div><div class="tag">İç Saha</div></div>
+        <div class="hero-vs">VS</div>
+        <div class="hero-side"><div class="nm">${nm.home? opp.n : t.n}</div><div class="tag">Deplasman</div></div>
+      </div>
+      <div class="hero-meta">
+        ${dateHint? `<span>${dateHint}</span>`:'<span>Tarih TFF tarafından açıklanacak</span>'}
+        <span>${nm.home? 'İç Saha':'Deplasman'}</span>
+      </div>
+      ${countdown}${scoreLine}
+    </div>`;
+}
+
+// ---------------- RENDER: CONTENT ----------------
+function renderContent(){
+  const title = document.getElementById('sectionTitle');
+  const content = document.getElementById('content');
+  content.innerHTML = "";
+
+  if(selected==="ALL"){
+    title.textContent = "Tüm Lig · Hafta Hafta (kaydırarak gez)";
+    const scroll = document.createElement('div');
+    scroll.className = 'league-scroll';
+    scroll.id = 'leagueScroll';
+    WEEKS.forEach((wk,idx)=>{
+      const wkNum = idx+1;
+      const page = document.createElement('div');
+      page.className = 'week-page' + (wkNum===curWeek?' current':'');
+      const dateHint = DATE_HINTS[wkNum] ? DATE_HINTS[wkNum] : 'Tarih yakında';
+      page.innerHTML = `<div class="week-page-head"><div class="wk mono">HAFTA ${String(wkNum).padStart(2,'0')}</div><div class="dt">${dateHint}</div></div>`;
+      wk.forEach((m,mi)=>{
+        const {h,a} = parseMatch(m);
+        const derby = isDerby(h,a);
+        const r = results[matchKey(wkNum,mi)];
+        const sc = fmtScore(r);
+        const row = document.createElement('div');
+        row.className = 'wp-match' + (derby?' derby':'');
+        row.innerHTML = `<div class="h">${TEAMS[h].n}</div><div class="x mono">${sc? sc : '✎'}</div><div class="a">${TEAMS[a].n}</div>`;
+        row.onclick = ()=> openSheet(wkNum, mi, h, a);
+        page.appendChild(row);
+      });
+      scroll.appendChild(page);
+    });
+    content.appendChild(scroll);
+
+    const dots = document.createElement('div');
+    dots.className = 'dots';
+    WEEKS.forEach((_,idx)=>{
+      const d = document.createElement('span');
+      if(idx+1===curWeek) d.className='on';
+      dots.appendChild(d);
+    });
+    content.appendChild(dots);
+
+    setTimeout(()=>{
+      const pages = scroll.querySelectorAll('.week-page');
+      const target = pages[curWeek-1];
+      if(target) scroll.scrollLeft = target.offsetLeft - 16;
+    },30);
+
+  } else {
+    const t = TEAMS[selected];
+    title.textContent = t.n + " Fikstürü · 34 Hafta";
+    const tw = teamWeeks(selected);
+    tw.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'week-row' + (item.week===curWeek? ' current':'') + (item.derby? ' derby':'');
+      const dateHint = DATE_HINTS[item.week];
+      const r = results[matchKey(item.week, item.mi)];
+      const sc = fmtScore(r);
+      row.innerHTML = `
+        ${item.derby? '<div class="derby-flag">DERBİ</div>':''}
+        <div class="week-badge"><div class="n mono">${String(item.week).padStart(2,'0')}</div><div class="t">HAFTA</div></div>
+        <div class="mid">
+          <div class="teams"><span class="op">${TEAMS[item.opp].n}</span><span class="ha ${item.home?'H':'D'}">${item.home?'İÇ SAHA':'DEPLASMAN'}</span></div>
+          <div class="date">${dateHint ? dateHint : 'Tarih TFF tarafından açıklanacak'}</div>
+        </div>
+        <div class="score mono ${sc?'set':''}">${sc ? sc : '✎ Gir'}</div>
+      `;
+      row.onclick = ()=>{
+        const h = item.home? selected : item.opp;
+        const a = item.home? item.opp : selected;
+        openSheet(item.week, item.mi, h, a);
+      };
+      content.appendChild(row);
+    });
+  }
+}
+
+// ---------------- SCORE SHEET ----------------
+function openSheet(week, mi, h, a){
+  const key = matchKey(week, mi);
+  const r = results[key] || {};
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="sheet">
+      <h3>${TEAMS[h].n} — ${TEAMS[a].n}</h3>
+      <div class="sub">Hafta ${week} ${DATE_HINTS[week]? '· '+DATE_HINTS[week]:''}</div>
+      <div class="score-inputs">
+        <input type="number" inputmode="numeric" id="hsInp" value="${r.hs!==undefined?r.hs:''}" placeholder="0">
+        <span class="dash">:</span>
+        <input type="number" inputmode="numeric" id="asInp" value="${r.as!==undefined?r.as:''}" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Gol / Asist</label>
+        <textarea id="scorersInp" placeholder="Örn: 23' Onuralp (Muçi asist), 67' Paul Onuachu">${r.scorers||''}</textarea>
+      </div>
+      <div class="field">
+        <label>Kartlar</label>
+        <input type="text" id="cardsInp" value="${r.cards||''}" placeholder="Örn: 44' Sarı - Anthony Nwakaeme">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn clear" id="clearBtn">🗑</button>
+        <button class="btn close" id="closeBtn">Kapat</button>
+        <button class="btn save" id="saveBtn">Kaydet</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.remove(); });
+  document.getElementById('closeBtn').onclick = ()=> overlay.remove();
+  document.getElementById('clearBtn').onclick = async ()=>{
+    delete results[key];
+    await persistResults();
+    overlay.remove();
+    render();
+  };
+  document.getElementById('saveBtn').onclick = async ()=>{
+    const hs = document.getElementById('hsInp').value;
+    const as = document.getElementById('asInp').value;
+    const scorers = document.getElementById('scorersInp').value;
+    const cards = document.getElementById('cardsInp').value;
+    if(hs!=="" && as!==""){
+      results[key] = {hs,as,scorers,cards};
+    } else {
+      results[key] = {scorers,cards};
+    }
+    await persistResults();
+    overlay.remove();
+    render();
+  };
+}
+
+// ---------------- STANDINGS ----------------
+function computeStandings(){
+  const t = {};
+  Object.keys(TEAMS).forEach(c=>{ t[c] = {code:c, p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}; });
+  WEEKS.forEach((wk,widx)=>{
+    wk.forEach((m,mi)=>{
+      const {h,a} = parseMatch(m);
+      const r = results[matchKey(widx+1, mi)];
+      if(!r || r.hs===undefined || r.hs==="" || r.as===undefined || r.as==="") return;
+      const hs = parseInt(r.hs), as = parseInt(r.as);
+      if(isNaN(hs) || isNaN(as)) return;
+      t[h].p++; t[a].p++;
+      t[h].gf += hs; t[h].ga += as;
+      t[a].gf += as; t[a].ga += hs;
+      if(hs>as){ t[h].w++; t[h].pts+=3; t[a].l++; }
+      else if(hs<as){ t[a].w++; t[a].pts+=3; t[h].l++; }
+      else { t[h].d++; t[a].d++; t[h].pts++; t[a].pts++; }
+    });
+  });
+  return Object.values(t).sort((x,y)=>{
+    if(y.pts!==x.pts) return y.pts-x.pts;
+    const gdx = x.gf-x.ga, gdy = y.gf-y.ga;
+    if(gdy!==gdx) return gdy-gdx;
+    if(y.gf!==x.gf) return y.gf-x.gf;
+    return TEAMS[x.code].n.localeCompare(TEAMS[y.code].n,'tr');
+  });
+}
+
+function openStandings(){
+  const table = computeStandings();
+  const anyPlayed = table.some(r=>r.p>0);
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  let rows = table.map((r,idx)=>{
+    const gd = r.gf-r.ga;
+    return `<tr class="${r.code==='TS'?'ts-row':''}">
+      <td class="rank">${idx+1}</td>
+      <td>${TEAMS[r.code].n}</td>
+      <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+      <td>${r.gf}</td><td>${r.ga}</td><td>${gd>0?'+':''}${gd}</td>
+      <td class="pts">${r.pts}</td>
+    </tr>`;
+  }).join('');
+  overlay.innerHTML = `
+    <div class="sheet">
+      <h3>Puan Durumu</h3>
+      <div class="sub">${anyPlayed ? 'Girdiğin skorlara göre otomatik hesaplanır' : 'Henüz skor girilmedi — sezon başladıkça burası dolacak'}</div>
+      <div class="stbl-wrap">
+        <table class="stbl">
+          <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>A</th><th>Y</th><th>AV</th><th>P</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="stbl-note">Bu tablo canlı bir veri kaynağından değil, senin maç kartlarına elle girdiğin skorlardan hesaplanır. Trabzonspor satırı her zaman vurgulanır.</div>
+      <div class="sheet-actions"><button class="btn close" id="stblClose">Kapat</button></div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.remove(); });
+  document.getElementById('stblClose').onclick = ()=> overlay.remove();
+}
+
+// ---------------- EVENTS ----------------
+document.getElementById('wkMinus').onclick = ()=>{ if(curWeek>1){curWeek--; persistWeek(); render();} };
+document.getElementById('wkPlus').onclick = ()=>{ if(curWeek<34){curWeek++; persistWeek(); render();} };
+document.getElementById('standingsTrigger').onclick = openStandings;
+
+function showToast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=> t.remove(), 3200);
+}
+
+document.getElementById('askClaudeBtn').onclick = async ()=>{
+  const msg = `Trendyol Süper Lig 2026-27, Hafta ${curWeek} maç sonuçlarını (skor, gol/asist, kart bilgileri dahil) bul ve fikstür uygulamamı güncelle.`;
+  try{
+    await navigator.clipboard.writeText(msg);
+    showToast('Kopyalandı ✓ Claude uygulamasına geçip yapıştır');
+  }catch(e){
+    // fallback for older iOS Safari where clipboard API needs a text field
+    const ta = document.createElement('textarea');
+    ta.value = msg; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand('copy'); showToast('Kopyalandı ✓ Claude uygulamasına geçip yapıştır'); }
+    catch(e2){ showToast('Kopyalanamadı — mesajı elle yaz: "Hafta '+curWeek+' sonuçlarını gir"'); }
+    ta.remove();
+  }
+};
+
+function render(){
+  renderChips();
+  renderStepper();
+  renderHero();
+  renderContent();
+}
+
+init();
+</script>
+</body>
+</html>
